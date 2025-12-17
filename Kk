@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Roblox Server Joiner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{background:#0f0f0f;color:#fff;font-family:Arial;padding:15px}
+input,button{width:100%;padding:10px;margin-top:10px;border-radius:6px;border:none}
+button{background:#00b3ff;font-weight:bold}
+.server{background:#1e1e1e;margin-top:10px;padding:10px;border-radius:6px}
+</style>
+</head>
+<body>
+
+<h2>Roblox Server Joiner</h2>
+<input id="placeId" placeholder="Nhập PlaceId">
+<button onclick="loadServers()">Load Servers</button>
+<div id="servers"></div>
+
+<script>
+async function loadServers(){
+  const placeId=document.getElementById("placeId").value.trim();
+  if(!placeId) return alert("Nhập PlaceId");
+
+  const box=document.getElementById("servers");
+  box.innerHTML="Đang tải...";
+
+  const api=`https://games.roblox.com/v1/games/${placeId}/servers/Public?limit=10`;
+
+  const res=await fetch(api);
+  const data=await res.json();
+  box.innerHTML="";
+
+  data.data.forEach(s=>{
+    const d=document.createElement("div");
+    d.className="server";
+    d.innerHTML=`👥 ${s.playing}/${s.maxPlayers}
+    <button onclick="join('${placeId}','${s.id}')">JOIN</button>`;
+    box.appendChild(d);
+  });
+}
+
+function join(placeId,jobId){
+  location.href=`roblox://placeId=${placeId}&gameInstanceId=${jobId}`;
+}
+</script>
+
+</body>
+</html>
